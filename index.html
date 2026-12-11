@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MOTO-TAKA-TOE</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #121212;
+      color: #ffffff;
+      text-align: center;
+      padding: 40px 20px;
+      margin: 0;
+    }
+
+    h1 {
+      margin-bottom: 10px;
+    }
+
+    #status {
+      font-size: 18px;
+      margin-bottom: 20px;
+      color: #cccccc;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 95px);
+      grid-template-rows: repeat(3, 95px);
+      gap: 10px;
+      justify-content: center;
+      margin: 0 auto 24px auto;
+    }
+
+    .cell {
+      background-color: #1e1e1e;
+      border: 2px solid #383838;
+      border-radius: 10px;
+      font-size: 36px;
+      font-weight: bold;
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .cell:hover {
+      background-color: #262626;
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background-color: #2e7d32;
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background-color: #388e3c;
+    }
+  </style>
+</head>
+<body>
+  <h1>MOTO-TAKA-TOE</h1>
+  <p id="status">Turno del giocatore: 🏍️</p>
+
+  <div class="board" id="board">
+    <div class="cell" data-index="0"></div>
+    <div class="cell" data-index="1"></div>
+    <div class="cell" data-index="2"></div>
+    <div class="cell" data-index="3"></div>
+    <div class="cell" data-index="4"></div>
+    <div class="cell" data-index="5"></div>
+    <div class="cell" data-index="6"></div>
+    <div class="cell" data-index="7"></div>
+    <div class="cell" data-index="8"></div>
+  </div>
+
+  <button id="resetBtn" type="button">Nuova partita</button>
+
+  <script>
+    const cells = document.querySelectorAll(".cell");
+    const statusText = document.getElementById("status");
+    const resetBtn = document.getElementById("resetBtn");
+
+    const players = ["🏍️", "🏁"];
+    let currentPlayerIndex = 0;
+    let boardState = Array(9).fill("");
+    let gameActive = true;
+
+    const winningLines = [
+      [0, 1, 2],
+      [3, 4, 5],
+      [6, 7, 8],
+      [0, 3, 6],
+      [1, 4, 7],
+      [2, 5, 8],
+      [0, 4, 8],
+      [2, 4, 6]
+    ];
+
+    function checkWinner() {
+      for (const [a, b, c] of winningLines) {
+        if (
+          boardState[a] !== "" &&
+          boardState[a] === boardState[b] &&
+          boardState[a] === boardState[c]
+        ) {
+          return boardState[a];
+        }
+      }
+      if (!boardState.includes("")) {
+        return "draw";
+      }
+      return null;
+    }
+
+    function handleCellClick(event) {
+      const cell = event.target;
+      const index = Number(cell.getAttribute("data-index"));
+
+      if (!gameActive || boardState[index] !== "") {
+        return;
+      }
+
+      const currentSymbol = players[currentPlayerIndex];
+      boardState[index] = currentSymbol;
+      cell.textContent = currentSymbol;
+
+      const result = checkWinner();
+      if (result === "draw") {
+        statusText.textContent = "Pareggio! Premi Nuova partita per riprovare.";
+        gameActive = false;
+        return;
+      }
+
+      if (result) {
+        statusText.textContent = `Ha vinto ${result}!`;
+        gameActive = false;
+        return;
+      }
+
+      currentPlayerIndex = currentPlayerIndex === 0 ? 1 : 0;
+      statusText.textContent = `Turno del giocatore: ${players[currentPlayerIndex]}`;
+    }
+
+    function resetGame() {
+      boardState = Array(9).fill("");
+      gameActive = true;
+      currentPlayerIndex = 0;
+      statusText.textContent = `Turno del giocatore: ${players[currentPlayerIndex]}`;
+      cells.forEach((cell) => {
+        cell.textContent = "";
+      });
+    }
+
+    cells.forEach((cell) => cell.addEventListener("click", handleCellClick));
+    resetBtn.addEventListener("click", resetGame);
+  </script>
+</body>
+</html>
